@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Tech Voice</string>
+    <string name="accessibility_description">Executa gestos solicitados pelo usuario por comandos de voz.</string>
+</resources>
