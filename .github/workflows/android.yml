@@ -11,6 +11,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
@@ -19,14 +20,19 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
+      - name: Configurar Android SDK
+        shell: bash
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          MANAGER=$(find "$SDK/cmdline-tools" -name sdkmanager -type f | head -n 1)
+          test -n "$MANAGER"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          "$MANAGER" --sdk_root="$SDK" --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
 
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-
-      - name: Android SDK
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Compilar APK
         run: gradle assembleDebug --no-daemon --stacktrace
@@ -45,5 +51,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view v0.1.0 >/dev/null 2>&1 || gh release create v0.1.0 --title "Tech Voice 0.1.0" --notes "Primeira versao experimental" --prerelease
+          gh release view v0.1.0 >/dev/null 2>&1 || gh release create v0.1.0 --title "Tech Voice 0.1.0" --notes "Versao experimental" --prerelease
           gh release upload v0.1.0 release/Tech-Voice.apk --clobber
